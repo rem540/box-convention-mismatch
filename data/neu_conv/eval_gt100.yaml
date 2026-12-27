@@ -1,0 +1,5 @@
+path: /home/user/ZHAO/neu_conv/gt100
+train: images
+val: images
+nc: 6
+names: [crazing, inclusion, patches, pitted_surface, rolled-in_scale, scratches]

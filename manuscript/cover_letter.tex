@@ -1,0 +1,28 @@
+%% Cover letter — Journal of Electronic Imaging (SPIE)
+\documentclass[10pt,a4paper]{letter}
+\usepackage[margin=2cm]{geometry}
+\usepackage{url}
+\signature{Jianfei Zhao}
+\address{School of Integrated Circuits and Information Engineering\\
+Guangdong Polytechnic Normal University\\
+Guangzhou 510450, Guangdong, China\\
+\url{zhaojianfei@stu.gpnu.edu.cn}}
+
+\begin{document}
+
+\begin{letter}{The Editor-in-Chief\\Journal of Electronic Imaging\\SPIE and IS\&T}
+
+\opening{Dear Editor,}
+
+I am pleased to submit the manuscript ``Box convention mismatch: how annotation tightness changes reported mAP in defect detection'' for consideration as a research paper in the \emph{Journal of Electronic Imaging}.
+
+Detection papers quote mAP as a property of the detector and the dataset. In defect detection the ground truth is also a convention: some benchmarks release pixel masks whose boxes are the mask extents, others release hand-drawn boxes that are looser. We measure what this convention is worth. On KolektorSDD2 we train YOLOv8n under four box conventions (tight mask box and boxes inflated by $\times$1.10, $\times$1.25 and $\times$1.50; 12 runs) and score every model against all four ground-truth conventions (48 evaluations). With training and evaluation conventions matched, mAP@0.5:0.95 is highest for every convention; a $\times$1.25 mismatch on a tight-trained model costs 9.3 points of mAP@0.5 ($-13\%$) and 48\% of mAP@0.5:0.95, and $\times$1.50 costs 90\%. Scored on matched looser GT, the $\times$1.25-trained model is not worse than the tight one, so the ranking of the two reverses with the evaluation GT. A six-run replication on NEU-DET reproduces the diagonal optimum (6/6 runs), a 37--42\% mAP@0.5:0.95 mismatch penalty and the same ranking reversal. A mild inflation ($\times$1.10) is the most mismatch-tolerant convention; $\times$1.50 destabilises training.
+
+We believe the result matters to the journal's readers for a practical reason: differences of this size are of the same order as the multi-point gains that module papers report, so a mAP comparison without a stated annotation convention cannot be read safely. The analysis is a controlled measurement rather than a new detector, and we make the recommendation explicit: align or report the box convention, and state it in the caption of every table.
+
+The manuscript is original, has not been published before, and is not under consideration elsewhere. Two other manuscripts by the same author on different topics are under review at the journal (anomaly-detector threshold calibration; a 1972 detection-probability model on modern detectors); the three studies share no data, methods or claims. The author has no competing interests to declare. This research received no external funding. Derived label files, scripts and evaluation JSONs accompany the submission in a public repository.
+
+\closing{Yours sincerely,}
+
+\end{letter}
+\end{document}
