@@ -130,9 +130,14 @@ def figure_env(fname, cap_md, label, width=r"\textwidth"):
 
 
 def main():
+    keep = {}
     if OUT.exists():
+        for p in OUT.glob("README*"):
+            keep[p.name] = p.read_bytes()
         shutil.rmtree(OUT)
     (OUT / "figures").mkdir(parents=True)
+    for k, v in keep.items():
+        (OUT / k).write_bytes(v)
     for f in ("Fig1_matrix.pdf", "Fig2_ranking.pdf"):
         shutil.copy2(HERE / "figures" / f, OUT / "figures" / f)
     for sty in ("spieman.cls", "authblk.sty", "cite.sty", "lineno.sty", "setspace.sty", "tocloft.sty"):
@@ -165,9 +170,9 @@ def main():
     sec_part = md.split("## 1 Introduction", 1)[1]
     sec_part = sec_part.split("## Figures", 1)[0]
     tail_part = md.split("## References", 1)[0].split("## Figures", 1)[1]
-    discl_part = tail_part.split("## Disclosures", 1)[1].split("## Funding", 1)[0].strip()
-    fund_part = tail_part.split("## Funding", 1)[1].split("## Data and code availability", 1)[0].strip()
-    data_part = tail_part.split("## Data and code availability", 1)[1].strip()
+    discl_part = tail_part.split("## Disclosures", 1)[1].split("## Data and code availability", 1)[0].strip()
+    data_part = tail_part.split("## Data and code availability", 1)[1].split("## Funding", 1)[0].strip()
+    fund_part = tail_part.split("## Funding", 1)[1].strip()
     blocks = [b.strip("\n") for b in re.split(r"\n\s*\n", sec_part) if b.strip()]
     # blocks order: section headings, paragraphs, table captions+table blocks
     out = []
@@ -277,13 +282,13 @@ def main():
 
 %(disclosures)s
 
-\section*{Funding}
-
-%(funding)s
-
 \section*{Data and code availability}
 
 %(data)s
+
+\section*{Funding}
+
+%(funding)s
 
 \begin{thebibliography}{99}
 
@@ -327,7 +332,7 @@ Detection papers quote mAP as a property of the detector and the dataset. In def
 
 We believe the result matters to the journal's readers for a practical reason: differences of this size are of the same order as the multi-point gains that module papers report, so a mAP comparison without a stated annotation convention cannot be read safely. The analysis is a controlled measurement rather than a new detector, and we make the recommendation explicit: align or report the box convention, and state it in the caption of every table.
 
-The manuscript is original, has not been published before, and is not under consideration elsewhere. Two other manuscripts by the same author on different topics are under review at the journal (anomaly-detector threshold calibration; a 1972 detection-probability model on modern detectors); the three studies share no data, methods or claims. The author has no competing interests to declare. This research received no external funding. Derived label files, scripts and evaluation JSONs accompany the submission in a public repository.
+The manuscript is original, has not been published before, and is not under consideration elsewhere. Two other manuscripts by the same author on different topics are under review at the journal (anomaly-detector threshold calibration; a 1972 detection-probability model on modern detectors); the three studies share no data, methods or claims. The author has no competing interests to declare. This research received no external funding. The scripts that generate the derived label files, together with the evaluation JSONs, are provided in a public repository.
 
 \closing{Yours sincerely,}
 

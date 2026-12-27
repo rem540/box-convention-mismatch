@@ -122,13 +122,13 @@ Box tightness is a hidden variable in defect-detection benchmarks. In a 12-run, 
 
 The author declares that there are no financial interests, commercial affiliations, or other potential conflicts of interest that could have influenced the objectivity of this research or the writing of this paper. AI tools were used to assist with writing and debugging the analysis code, with checking statistics, and with language editing. The author designed the research, verified all data and results, and takes full responsibility for the content.
 
+## Data and code availability
+
+KolektorSDD2 and NEU-DET are public. The scripts that generate the derived label files, and the 48 + 18 evaluation JSONs, are in the project repository (https://github.com/rem540/box-convention-mismatch); the derived label files and the 18 trained checkpoints are available from the corresponding author.
+
 ## Funding
 
 This research received no external funding.
-
-## Data and code availability
-
-KolektorSDD2 and NEU-DET are public. The derived label files, the scripts and the 48 + 18 evaluation JSONs are in the project repository (https://github.com/rem540/box-convention-mismatch); the 18 trained checkpoints are available from the corresponding author.
 
 ## References
 
