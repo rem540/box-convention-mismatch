@@ -118,6 +118,14 @@ Box tightness is a hidden variable in defect-detection benchmarks. In a 12-run, 
 
 **Figure 2.** Ranking reversal on NEU-DET (test split, n=2 seeds): the tight-trained (×1.00) and loose-trained (×1.25) models scored against tight GT and ×1.25 GT, for (a) mAP@0.5 and (b) mAP@0.5:0.95. Whichever model looks better depends on the evaluation GT. Source: `figures/Fig2_ranking.pdf`.
 
+## Disclosures
+
+The author declares that there are no financial interests, commercial affiliations, or other potential conflicts of interest that could have influenced the objectivity of this research or the writing of this paper. AI tools were used to assist with writing and debugging the analysis code, with checking statistics, and with language editing. The author designed the research, verified all data and results, and takes full responsibility for the content.
+
+## Funding
+
+This research received no external funding.
+
 ## Data and code availability
 
 KolektorSDD2 and NEU-DET are public. The derived label files, the scripts and the 48 + 18 evaluation JSONs are in the project repository (https://github.com/rem540/box-convention-mismatch); the 18 trained checkpoints are available from the corresponding author.

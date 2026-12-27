@@ -37,10 +37,10 @@ def inline(text, refs=True, xrefs=False):
     t = t.replace("×", r"$\times$").replace("±", r"$\pm$").replace("→", r"$\to$")
     t = t.replace("≥", r"$\ge$").replace("≤", r"$\le$").replace("−", r"$-$").replace("∈", r"$\in$")
     t = t.replace("§", r"\S ").replace("’", "'").replace("“", "``").replace("”", "''")
-    for a, b in (("č", r"\v{c}"), ("ž", r"\v{z}"), ("ö", r'\"{o}'), ("á", r"\'{a}"), ("Č", r"\v{C}")):
-        t = t.replace(a, b)
     t = t.replace("–", "--").replace("—", "---")
     t = re.sub(r'"([^"]+)"', r"``\1''", t)
+    for a, b in (("č", r"\v{c}"), ("ž", r"\v{z}"), ("ö", r'\"{o}'), ("á", r"\'{a}"), ("Č", r"\v{C}")):
+        t = t.replace(a, b)
     # bold \x01...\x01
     t = re.sub(r"\x01(.+?)\x01", r"\\textbf{\1}", t)
     # italics \x02...\x02 (avoid \x02 followed by space issues)
@@ -165,6 +165,8 @@ def main():
     sec_part = md.split("## 1 Introduction", 1)[1]
     sec_part = sec_part.split("## Figures", 1)[0]
     tail_part = md.split("## References", 1)[0].split("## Figures", 1)[1]
+    discl_part = tail_part.split("## Disclosures", 1)[1].split("## Funding", 1)[0].strip()
+    fund_part = tail_part.split("## Funding", 1)[1].split("## Data and code availability", 1)[0].strip()
     data_part = tail_part.split("## Data and code availability", 1)[1].strip()
     blocks = [b.strip("\n") for b in re.split(r"\n\s*\n", sec_part) if b.strip()]
     # blocks order: section headings, paragraphs, table captions+table blocks
@@ -182,6 +184,8 @@ def main():
             if num in ("4",):
                 # figures are emitted at the end of Results
                 pass
+            if num == "5":
+                out.append("@FIGURES@")
             out.append("\\section{%s}\\label{%s}" % (inline(name), labels[num][0]))
             i += 1
             continue
@@ -194,6 +198,9 @@ def main():
                 out.append("\\subsection{%s}\\label{%s}" % (inline(name), lab))
             else:
                 out.append("\\subsection{%s}" % inline(name))
+            i += 1
+            continue
+        if b.strip() in ("---", "***", "___"):
             i += 1
             continue
         if b.startswith("**Table"):
@@ -215,9 +222,6 @@ def main():
             continue
         out.append(inline(b, xrefs=True))
         i += 1
-        # after the last block of section 4 (before \section{Discussion}) insert figures
-        if i < len(blocks) and blocks[i].startswith("## 5 "):
-            out.append("@FIGURES@")
     # insert figure floats at placeholder
     fig1 = figure_env("Fig1_matrix.pdf", "**Figure 1.** " + fcaps.get("1", ""), "fig:matrix")
     fig2 = figure_env("Fig2_ranking.pdf", "**Figure 2.** " + fcaps.get("2", ""), "fig:rank")
@@ -269,6 +273,14 @@ def main():
 
 %(body)s
 
+\section*{Disclosures}
+
+%(disclosures)s
+
+\section*{Funding}
+
+%(funding)s
+
 \section*{Data and code availability}
 
 %(data)s
@@ -289,6 +301,7 @@ Jianfei Zhao is an undergraduate student at the School of Integrated Circuits an
 \end{document}
 """ % dict(title=esc(TITLE), affil=esc(AUTHOR_AFFIL), abstract=inline(abstract, refs=False),
            keywords=esc(keywords), email=EMAIL, body=body_tex, data=inline(data_part),
+           disclosures=inline(discl_part), funding=inline(fund_part),
            refs=refs_block_latex)
     (OUT / "paper.tex").write_text(tex, encoding="utf-8")
 
@@ -322,6 +335,8 @@ The manuscript is original, has not been published before, and is not under cons
 \end{document}
 """
     (OUT / "cover_letter.tex").write_text(cover, encoding="utf-8")
+    (OUT / "abstract_plain.txt").write_text(abstract.replace("**", "").strip() + "\n", encoding="utf-8")
+    (OUT / "keywords_plain.txt").write_text(keywords.strip() + "\n", encoding="utf-8")
     print("tex written to", OUT)
 
 

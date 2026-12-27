@@ -46,8 +46,6 @@ The diagonal wins every row. In every training convention the matched evaluation
 
 Our contributions are: (i) a cross-convention matrix on KolektorSDD2 and its replication on NEU-DET that separate the training and evaluation effects and show that the diagonal is optimum for every convention; (ii) a quantification of convention mismatch penalties (up to 90\% of mAP@0.5:0.95) of the same order as the multi-point gains that modules are claimed to deliver; (iii) the finding that a light inflation ($\times$1.10) is the most mismatch-tolerant training convention, whereas $\times$1.50 destabilises training; and (iv) a direct recommendation for how to report and compare detection numbers across annotation conventions.
 
----
-
 \section{Background and related work}\label{sec:rel}
 
 \paragraph{Defect-detection benchmarks and their annotations.} KolektorSDD2 ~\cite{ref5} provides 2,333 training and 1,004 test images with pixel masks, 246 and 110 of them defective. BTAD ~\cite{ref6} has three classes with masks for defects. NEU-DET ~\cite{ref7} supplies box labels for six surface-defect classes at 200 $\times$ 200 px. MVTec AD 2 ~\cite{ref8} provides pixel masks and a public/private test split with illumination shifts (following MVTec AD ~\cite{ref9}). The three conventions (pixel mask, tight mask-bbox, loose manual box) are not interchangeable, and most papers state only ``we use the provided annotations''.
@@ -56,8 +54,6 @@ Our contributions are: (i) a cross-convention matrix on KolektorSDD2 and its rep
 
 \paragraph{The present question.} We do not propose a new detector. We ask how much of a reported mAP can be produced by the box convention alone when training and evaluation conventions agree or disagree, and what that implies for reading and reporting numbers.
 
----
-
 \section{Data and protocol}\label{sec:data}
 
 \paragraph{Dataset.} KolektorSDD2 (all 3,337 images; 1,004 test images with 110 defective, 119 boxes). Boxes are the connected components of the GT masks (ignored if fewer than 4 px), either as-is ($\times$1.00) or inflated about each centre by a factor f $\in$ \{1.10, 1.25, 1.50\}, clipped to the image. GT sets at each f are built once from the same masks, so the images are identical across conventions and only the boxes change.
@@ -65,8 +61,6 @@ Our contributions are: (i) a cross-convention matrix on KolektorSDD2 and its rep
 \paragraph{Training.} YOLOv8n (yolov8n.pt initialisation), 640 px, batch 16, 100 epochs, deterministic, single A100 GPU per run. Twelve runs: tight $\times$1.00 with seeds 0--3, $\times$1.10 with seeds 0--1, $\times$1.25 with seeds 0--3, $\times$1.50 with seeds 0--1. Model selection uses validation on the tight GT for all runs, mirroring the usual practice of a single fixed validation set; evaluation uses the test split.
 
 \paragraph{Evaluation.} Each trained model is evaluated with its best validation checkpoint on the four test GT conventions ($\times$1.00, $\times$1.10, $\times$1.25, $\times$1.50): 12 models $\times$ 4 GT = 48 evaluations. We report mAP@0.5 and mAP@0.5:0.95, seed mean $\pm$ s.d. Every number is recomputed from saved prediction and GT files; scripts and JSON outputs accompany the draft (n8\_cross\_eval\_all.py, analyze\_n8\_dose.py).
-
----
 
 \section{Results}\label{sec:res}
 
@@ -158,8 +152,6 @@ Training convention (seeds) & GT $\times$1.00 & GT $\times$1.10 & GT $\times$1.2
 
 The replication reproduces the four main findings. First, the matched diagonal is the best cell on mAP@0.5:0.95 in every row, and in all six individual runs: the tight model drops from 0.429 at $\times$1.00 GT to 0.396 at $\times$1.10 ($-$8\%) and 0.269 at $\times$1.25 ($-$37\%), and the $\times$1.25 model drops from 0.436 at $\times$1.25 GT to 0.363 at $\times$1.10 ($-$17\%) and 0.253 at $\times$1.00 ($-$42\%). Second, mAP@0.5 is flatter, as on KolektorSDD2: the tight row peaks at $\times$1.10 (0.752 versus 0.746, +0.8\%) and the $\times$1.10 row at $\times$1.25 (0.757 versus 0.752, within one s.d.), so only the $\times$1.25 row is maximised on its diagonal for mAP@0.5. Third, the mismatch penalty is of the same order as on KolektorSDD2: 37--42\% of mAP@0.5:0.95 for a one-step mismatch against 48\% there, while mAP@0.5 drops by at most 11\% ($-$11\% for the $\times$1.25 model on $\times$1.00 GT). Fourth, the ranking between the $\times$1.25 and tight models reverses with the evaluation GT (Fig.~\ref{fig:rank}): on $\times$1.00 GT the $\times$1.25 model trails the tight model by 0.077 mAP@0.5 and 0.176 mAP@0.5:0.95 ($-$10\% / $-$41\%), whereas on $\times$1.25 GT it leads by 0.040 and 0.167 (+5\% / +62\%), in both seeds. The $\times$1.10 convention is again the most tolerant: its diagonal (0.752 / 0.447) carries the highest mAP@0.5:0.95 in the table, and under a $\times$1.25 GT it retains 0.757 / 0.378, above the tight model's 0.716 / 0.269 at the same GT.
 
----
-
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{Fig1_matrix.pdf}
@@ -182,13 +174,17 @@ The replication reproduces the four main findings. First, the matched diagonal i
 
 \paragraph{Limitations.} One model family (YOLOv8n), one resolution (640), 100 epochs, and one main dataset with a small number of defect images (246 training, 110 test; 119 boxes). The $\times$1.10 and $\times$1.50 conventions have two seeds each, so their means carry wider uncertainty than the four-seed rows; the $\times$1.50 instability is the main manifestation. The NEU-DET replication (\S 4.4) confirms the direction of the effect on a different dataset, image size and label source, but it has only two seeds, a smaller test split (360 images, 836 boxes), 200 $\times$ 200 px inputs, box labels that already fix a convention (the three GT sets are rescaled copies of the released boxes, not an independent measure of tightness) and no $\times$1.50 level, so the extreme end of the mismatch axis is untested there. Inference settings follow Ultralytics defaults and the effect of other IoU conventions (e.g., rotated boxes, polygon masks) is not measured here.
 
----
-
 \section{Conclusion}\label{sec:concl}
 
 Box tightness is a hidden variable in defect-detection benchmarks. In a 12-run, 48-evaluation controlled study on KolektorSDD2, the training--evaluation convention match is what maximises mAP for every convention, and mismatching them costs up to 90\% of mAP@0.5:0.95. The same model pair reverses its ranking when the evaluation GT changes, so ``loose annotation hurts'' is not a detector property. A six-run replication on NEU-DET reproduces the diagonal optimum, the 37--42\% mAP@0.5:0.95 mismatch penalty and the ranking reversal between tight- and loose-trained models. Align or report the convention, keep the diagonal matched, and if a single training convention must be chosen, a +10\% inflation is the safest compromise.
 
----
+\section*{Disclosures}
+
+The author declares that there are no financial interests, commercial affiliations, or other potential conflicts of interest that could have influenced the objectivity of this research or the writing of this paper. AI tools were used to assist with writing and debugging the analysis code, with checking statistics, and with language editing. The author designed the research, verified all data and results, and takes full responsibility for the content.
+
+\section*{Funding}
+
+This research received no external funding.
 
 \section*{Data and code availability}
 
@@ -210,7 +206,7 @@ KolektorSDD2 and NEU-DET are public. The derived label files, the scripts and th
 
 \bibitem{ref7} K. Song and Y. Yan, ``A noise robust method based on completed local binary patterns for hot-rolled steel strip surface defects,'' \emph{Applied Surface Science} 285, 858--864 (2013). https://doi.org/10.1016/j.apsusc.2013.09.002
 
-\bibitem{ref8} L. Heckler-Kram, J.-H. Neudeck, U. Scheler, R. K\``{o}nig, and C. Steger, ''The MVTec AD 2 dataset: advanced scenarios for unsupervised anomaly detection," \emph{International Journal of Computer Vision} 134(4) (2026). https://doi.org/10.1007/s11263-026-02743-0
+\bibitem{ref8} L. Heckler-Kram, J.-H. Neudeck, U. Scheler, R. K\"{o}nig, and C. Steger, ``The MVTec AD 2 dataset: advanced scenarios for unsupervised anomaly detection,'' \emph{International Journal of Computer Vision} 134(4) (2026). https://doi.org/10.1007/s11263-026-02743-0
 
 \bibitem{ref9} P. Bergmann, M. Fauser, D. Sattlegger, and C. Steger, ``MVTec AD --- a comprehensive real-world dataset for unsupervised anomaly detection,'' in \emph{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 9584--9592 (2019). https://doi.org/10.1109/CVPR.2019.00982
 
